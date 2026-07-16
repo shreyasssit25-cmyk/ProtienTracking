@@ -1,6 +1,9 @@
 const mongoose = require('mongoose');
-const User = require('./backend/models/User');
-require('dotenv').config({ path: './backend/.env' });
+const User = require('./models/User');
+const dotenv = require('dotenv');
+
+// Load env
+dotenv.config();
 
 const debugRegistration = async () => {
     try {
@@ -14,10 +17,13 @@ const debugRegistration = async () => {
         console.log('2. checking for existing user...');
         const email = 'test_debug@example.com';
         const existing = await User.findOne({ email });
+
         if (existing) {
             console.log('User already exists, deleting...');
             await User.deleteOne({ email });
             console.log('Deleted existing test user');
+        } else {
+            console.log('User does not exist, proceeding to create.');
         }
 
         console.log('3. Attempting to create user...');
@@ -38,6 +44,7 @@ const debugRegistration = async () => {
         console.error(error);
     } finally {
         await mongoose.disconnect();
+        console.log('Disconnected from MongoDB');
     }
 };
 
